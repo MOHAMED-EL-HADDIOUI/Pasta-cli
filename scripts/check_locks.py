@@ -33,7 +33,7 @@ SERVICES = (
     Path("src-tauri") / "sidecar",
 )
 
-COMPILE_ARGS = ("requirements.txt", "-o", "requirements.lock", "--generate-hashes")
+COMPILE_ARGS = ("requirements.txt", "-o", "requirements.lock", "--generate-hashes", "--universal", "--python-version", "3.12")
 
 
 def compile_lock(service: Path, workdir: Path) -> Path:
