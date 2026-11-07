@@ -37,6 +37,12 @@ def main() -> int:
         revision=MODEL_REVISION,
         local_dir=str(MODEL_SOURCE),
     )
+    # Keep PyInstaller analysis lean: --collect-all forces it to analyse every
+    # submodule in a package. For transformers/huggingface_hub that means
+    # hundreds of model files the sidecar never imports, which OOMs the
+    # Linux CI runner (the runner dies mid-COLLECT with no logs). Only their
+    # data files are needed; the modules the sidecar actually uses come in
+    # through normal import analysis of app.main.
     args = [
         str(python), "-m", "PyInstaller", "--noconfirm", "--clean", "--onedir",
         "--name", "pasta-sidecar", "--distpath", str(DIST),
@@ -45,17 +51,22 @@ def main() -> int:
         "--paths", str(SIDECAR),
         "--collect-all", "numpy",
         "--collect-all", "sentence_transformers",
-        "--collect-all", "transformers",
-        "--collect-all", "huggingface_hub",
+        "--collect-data", "transformers",
+        "--collect-data", "huggingface_hub",
         "--collect-all", "pdfminer",
         "--collect-all", "docx",
-        "--collect-all", "onnxruntime",
         "--collect-all", "tokenizers",
         "--collect-all", "safetensors",
         "--hidden-import", "torch",
         "--hidden-import", "app.main",
+        # Test tooling is only in requirements for the test suite; never
+        # bundle it into the shipped sidecar.
+        "--exclude-module", "pytest",
+        "--exclude-module", "torch.utils.tensorboard",
         str(SIDECAR / "run.py"),
     ]
+    if os.name != "nt":
+        args.insert(args.index(str(SIDECAR / "run.py")), "--strip")
     completed = subprocess.run(args, cwd=SIDECAR, check=False)
     if completed.returncode:
         return completed.returncode

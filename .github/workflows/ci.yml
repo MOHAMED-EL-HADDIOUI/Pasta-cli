@@ -144,6 +144,14 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev
+      # The Linux sidecar bundle (torch + CUDA deps) is several GB; reclaim
+      # the preinstalled toolchains so PyInstaller/COLLECT and the Tauri
+      # bundler don't run into the runner's disk ceiling.
+      - name: Free disk space (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: |
+          sudo rm -rf /usr/local/lib/android /opt/hostedtoolcache/CodeQL /usr/share/dotnet 2>/dev/null || true
+          df -h / /home
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
