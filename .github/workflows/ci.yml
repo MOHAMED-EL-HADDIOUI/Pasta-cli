@@ -1,0 +1,175 @@
+name: CI & Release Build
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  frontend-tests:
+    name: Frontend Tests & Typecheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: "npm"
+      - name: Install dependencies
+        run: npm ci
+      - name: Audit production npm dependencies
+        run: npm audit --omit=dev --audit-level=high
+      - name: Run Vitest Unit Tests
+        run: npm run test
+      - name: Build frontend
+        run: npm run build
+
+  python-tests:
+    name: Sidecar & Cloud API Pytest
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+      # CI installs the hash-pinned lock, so the tests that run below are
+      # the ones that exercise the exact dependency set that ships.
+      - name: Install Cloud API dependencies (hash-pinned lock)
+        run: |
+          cd cloud-api
+          pip install --require-hashes -r requirements.lock
+          pip install pytest pytest-asyncio
+      - name: Test Cloud API
+        run: |
+          cd cloud-api
+          pytest tests -v
+      - name: Validate Alembic migrations on SQLite
+        working-directory: cloud-api
+        env:
+          DATABASE_URL: sqlite:///./migration-check.db
+        run: alembic upgrade head
+      - name: Install Sidecar dependencies
+        run: |
+          cd src-tauri/sidecar
+          pip install --require-hashes -r requirements.lock
+          pip install pytest pytest-asyncio
+      - name: Test Sidecar RAG Engine
+        run: |
+          cd src-tauri/sidecar
+          pytest tests -v
+
+  lockfile-check:
+    name: Lockfile Freshness
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install uv
+        run: pip install uv==0.11.18
+      # requirements.lock is what CI installs. A requirements.txt edit
+      # that never reached the lock means the change silently never ships.
+      - name: Check lockfiles match requirements.txt
+        run: python scripts/check_locks.py
+
+  repo-checks:
+    name: Shared Modules, Secret Scan & Capability Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # The services carry their own copy of every module in shared/;
+      # a copy that drifted from the canonical one is a bug waiting to
+      # happen.
+      - name: Check the shared modules are in sync
+        run: python scripts/sync_shared.py --check
+      # A credential that reaches the repository is a credential that
+      # leaked. Test fixtures that must keep a credential's shape carry
+      # a `# pasta:allow-secret` marker.
+      - name: Scan the tree for credential-shaped strings
+        run: python scripts/scan_secrets.py
+      # The webview's capability set and CSP are the desktop shell's
+      # security boundary. Widening either is a review item.
+      - name: Check the Tauri capability set and CSP stay minimal
+        run: python scripts/check_capabilities.py
+
+  dependency-audit:
+    name: Dependency Vulnerability Audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+      - name: Install pip-audit
+        run: pip install pip-audit
+      - name: Audit Cloud API lockfile
+        run: pip-audit -r cloud-api/requirements.lock
+      - name: Audit Sidecar lockfile
+        run: pip-audit -r src-tauri/sidecar/requirements.lock
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+      - name: Install cargo-audit
+        run: cargo install cargo-audit --locked
+      - name: Audit Rust dependencies
+        run: cargo audit --file src-tauri/Cargo.lock
+
+  tauri-check:
+    name: Tauri Desktop Build Check
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [windows-latest, macos-latest, ubuntu-22.04]
+    runs-on: ${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: "npm"
+      - name: Install system dependencies (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: src-tauri/sidecar/requirements.lock
+      - name: Install sidecar bundle dependencies
+        run: python -m pip install --require-hashes -r src-tauri/sidecar/requirements.lock
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+      - name: Rust cache
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: "./src-tauri -> target"
+      - name: Install Node dependencies
+        run: npm ci
+      - name: Check Tauri Rust codebase
+        run: cargo check --manifest-path src-tauri/Cargo.toml
+      - name: Run Rust unit tests
+        run: cargo test --manifest-path src-tauri/Cargo.toml
+      - name: Build desktop bundles
+        run: npm run tauri -- build
+      - name: Upload desktop bundles
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: pasta-${{ matrix.platform }}
+          path: src-tauri/target/release/bundle/**
+          if-no-files-found: error

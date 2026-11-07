@@ -1,0 +1,437 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ---------------------------------------------------------------------------
+   Pasta design tokens
+   Source of truth: design-system/pasta/MASTER.md (palette, type, spacing,
+   radii, shadows) — every colour below is one of those tokens, never a raw
+   hex in a component.
+
+   Two accents, two jobs:
+     brand  (blue)  — identity and the user's own content (user bubbles, logo)
+     accent (orange)— the one thing you can do on a screen (Index, Send, New)
+   --------------------------------------------------------------------------- */
+
+@layer base {
+  :root {
+    /* Brand + accents */
+    --brand: #2563eb;
+    --brand-strong: #1d4ed8;
+    --brand-subtle: #eff6ff;
+    --accent: #ea580c;
+    /* Hover goes lighter, as the dark theme's does — a darker orange would put
+       the near-black label on it under 4.5:1. */
+    --accent-strong: #f97316;
+    --accent-subtle: #fff7ed;
+
+    /* Surfaces */
+    --surface-app: #f4f6f8;
+    --surface-1: #ffffff;
+    --surface-2: #f8fafc;
+    --surface-3: #f1f5f9;
+    --surface-inset: #eef2f7;
+
+    /* Ink */
+    --ink-strong: #0f172a;
+    --ink: #1e293b;
+    --ink-muted: #5b6b80;
+    --ink-subtle: #64748b;
+    --ink-on-brand: #ffffff;
+    /* A mid-tone orange takes a near-black label — white on it is 3.6:1. */
+    --ink-on-accent: #1a0d02;
+
+    /* Lines */
+    --line: #e2e8f0;
+    --line-strong: #cbd5e1;
+
+    /* Status */
+    --success: #047857;
+    --success-subtle: #ecfdf5;
+    --warning: #b45309;
+    --warning-subtle: #fffbeb;
+    --danger: #b91c1c;
+    --danger-subtle: #fef2f2;
+    --ring: #2563eb;
+
+    /* Radii */
+    --radius-xs: 6px;
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-full: 999px;
+
+    /* Elevation */
+    --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.06);
+    --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+    --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.08);
+    --shadow-lg: 0 16px 40px rgba(15, 23, 42, 0.14);
+    --shadow-focus: 0 0 0 3px rgba(37, 99, 235, 0.2);
+
+    /* Motion — one rhythm for the whole app */
+    --motion-fast: 120ms;
+    --motion-base: 180ms;
+    --motion-slow: 280ms;
+    --ease: cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  [data-theme="dark"] {
+    --brand: #7aa8ff;
+    --brand-strong: #a5c3ff;
+    --brand-subtle: rgba(122, 168, 255, 0.14);
+    --accent: #fb923c;
+    --accent-strong: #fdba74;
+    --accent-subtle: rgba(251, 146, 60, 0.14);
+
+    --surface-app: #0a0f1a;
+    --surface-1: #111827;
+    --surface-2: #161f31;
+    --surface-3: #1e293b;
+    --surface-inset: #0d1420;
+
+    --ink-strong: #f8fafc;
+    --ink: #e2e8f0;
+    --ink-muted: #9aa8ba;
+    --ink-subtle: #8593a8;
+    --ink-on-brand: #06111f;
+    --ink-on-accent: #1a0d02;
+
+    --line: #232f42;
+    --line-strong: #334155;
+
+    --success: #34d399;
+    --success-subtle: rgba(52, 211, 153, 0.12);
+    --warning: #fbbf24;
+    --warning-subtle: rgba(251, 191, 36, 0.12);
+    --danger: #f87171;
+    --danger-subtle: rgba(248, 113, 113, 0.12);
+    --ring: #7aa8ff;
+
+    --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.45);
+    --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.45);
+    --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.55);
+    --shadow-focus: 0 0 0 3px rgba(122, 168, 255, 0.25);
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background: var(--surface-app);
+    color: var(--ink);
+    font-family: "Atkinson Hyperlegible", -apple-system, BlinkMacSystemFont,
+      "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.875rem;
+    line-height: 1.55;
+    margin: 0;
+    transition: background-color var(--motion-base) var(--ease),
+      color var(--motion-base) var(--ease);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    color: var(--ink-strong);
+    letter-spacing: -0.011em;
+    text-wrap: balance;
+  }
+
+  ::selection {
+    background: var(--brand);
+    color: var(--ink-on-brand);
+  }
+
+  *:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+    border-radius: var(--radius-xs);
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  /* Thin, quiet scrollbars that still show their position. */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--line-strong);
+    border: 3px solid transparent;
+    background-clip: content-box;
+    border-radius: var(--radius-full);
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--ink-subtle);
+    background-clip: content-box;
+  }
+}
+
+/* Motion is a means, not an end: when the OS asks for less of it, the app
+   stops moving entirely rather than moving more slowly. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@layer components {
+  /* The shared field look — inputs, selects and textareas differ only in
+     what is inside them, never in how they look. */
+  .field {
+    @apply block w-full rounded-[var(--radius-sm)] border border-[var(--line)] bg-[var(--surface-1)]
+      px-3 text-[0.9375rem] text-[var(--ink)] shadow-[var(--shadow-xs)]
+      transition-[border-color,box-shadow,background-color] duration-[var(--motion-fast)] ease-[var(--ease)]
+      placeholder:text-[var(--ink-subtle)]
+      hover:border-[var(--line-strong)]
+      focus:outline-none focus:border-[var(--brand)] focus:shadow-[var(--shadow-focus)]
+      disabled:cursor-not-allowed disabled:opacity-55 disabled:hover:border-[var(--line)];
+  }
+
+  .field-invalid {
+    @apply border-[var(--danger)] focus:border-[var(--danger)] focus:shadow-[0_0_0_3px_rgba(185,28,28,0.18)];
+  }
+
+  /* Panels: the one card surface used across every screen. */
+  .panel {
+    @apply rounded-[var(--radius-md)] border border-[var(--line)] bg-[var(--surface-1)] shadow-[var(--shadow-xs)];
+  }
+
+  .section-label {
+    @apply text-[0.6875rem] font-bold uppercase tracking-[0.08em] text-[var(--ink-muted)];
+  }
+
+  /* Long-form copy — guides and legal documents. One measure and one
+     rhythm, so a page of prose reads as a page and not as a stack of
+     boxes. Only the elements the prose actually uses are styled; the
+     spacing rules are scoped to the section, so a callout inside a
+     section is spaced like a paragraph rather than like a section. */
+  .prose {
+    @apply text-[0.9375rem] leading-[1.75] text-[var(--ink)];
+  }
+
+  .prose > * + * {
+    @apply mt-[1.1rem];
+  }
+
+  .prose section + section {
+    @apply mt-[2.75rem];
+  }
+
+  .prose section > * + * {
+    @apply mt-[1.1rem];
+  }
+
+  .prose h2 {
+    @apply text-xl font-bold tracking-tight text-[var(--ink-strong)];
+  }
+
+  .prose h3 {
+    @apply text-base font-bold text-[var(--ink-strong)];
+  }
+
+  .prose p,
+  .prose li {
+    @apply text-[var(--ink-muted)];
+  }
+
+  .prose ul {
+    @apply list-disc space-y-2 pl-5;
+  }
+
+  .prose ol {
+    @apply list-decimal space-y-2 pl-5;
+  }
+
+  .prose li::marker {
+    @apply text-[var(--ink-subtle)];
+  }
+
+  .prose strong {
+    @apply font-semibold text-[var(--ink-strong)];
+  }
+
+  .prose a {
+    @apply font-semibold text-[var(--brand)] underline decoration-[var(--line-strong)] underline-offset-2 transition-colors duration-[var(--motion-fast)] hover:text-[var(--brand-strong)];
+  }
+
+  .prose code {
+    @apply rounded-[var(--radius-xs)] bg-[var(--surface-3)] px-1 py-0.5 font-mono text-[0.8125rem] text-[var(--ink-strong)];
+  }
+
+  .prose blockquote {
+    @apply border-l-2 border-[var(--brand)] pl-4 italic text-[var(--ink-muted)];
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  /* Typewriter reveal for streamed answers. */
+  @keyframes caret-blink {
+    0%,
+    45% {
+      opacity: 1;
+    }
+    50%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  .caret::after {
+    content: "";
+    display: inline-block;
+    width: 2px;
+    height: 1em;
+    margin-left: 2px;
+    vertical-align: -0.15em;
+    background: var(--brand);
+    animation: caret-blink 1s steps(1) infinite;
+  }
+
+  @keyframes sheet-up {
+    from {
+      transform: translateY(12px);
+      opacity: 0;
+    }
+    to {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+
+  @keyframes message-in {
+    from {
+      transform: translateY(6px);
+      opacity: 0;
+    }
+    to {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+
+  @keyframes toast-in {
+    from {
+      transform: translateY(-10px) scale(0.98);
+      opacity: 0;
+    }
+    to {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+  }
+
+  @keyframes shimmer {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(100%);
+    }
+  }
+
+  @keyframes pulse-ring {
+    0% {
+      box-shadow: 0 0 0 0 var(--brand-subtle);
+    }
+    70% {
+      box-shadow: 0 0 0 6px transparent;
+    }
+    100% {
+      box-shadow: 0 0 0 0 transparent;
+    }
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Brand animation
+   The launch intro draws the strand, lands the accent dot and lifts the
+   wordmark. These live outside @layer on purpose: Tailwind prunes unused
+   custom utilities, and the keyframes must never be one of them.
+   --------------------------------------------------------------------------- */
+
+@keyframes logo-mark-in {
+  from {
+    transform: scale(0.86);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes logo-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes logo-letter-in {
+  from {
+    transform: translateY(10px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes logo-draw {
+  from {
+    stroke-dashoffset: 100;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes logo-dot-in {
+  from {
+    transform: scale(0);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* The strand is one path normalised to 100 units (pathLength), so the whole
+   draw is a dash-offset animation — no measuring, no scripting. */
+.logo-strand {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: logo-draw 700ms var(--ease) 140ms forwards;
+}
+
+.logo-dot {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: logo-dot-in 280ms var(--ease) 600ms both;
+}

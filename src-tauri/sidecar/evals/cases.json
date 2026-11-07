@@ -1,0 +1,22 @@
+[
+  {
+    "id": "payment_terms",
+    "question": "When is payment due?",
+    "chunks": [
+      {"source": "contract.md", "text": "Payment is due within 30 days of invoice receipt."},
+      {"source": "overview.md", "text": "The agreement renews each January."}
+    ],
+    "expected_terms": ["30 days", "invoice"],
+    "expected_sources": ["contract.md"]
+  },
+  {
+    "id": "support_contact",
+    "question": "How can a customer contact support?",
+    "chunks": [
+      {"source": "support.md", "text": "Customers can contact support at help@example.test."},
+      {"source": "pricing.md", "text": "The standard plan costs 20 dollars per month."}
+    ],
+    "expected_terms": ["contact support"],
+    "expected_sources": ["support.md"]
+  }
+]

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" role="img" aria-label="Pasta">
+  <style>
+    @media (prefers-color-scheme: dark) {
+      .s0 { stop-color: #7AA8FF; }
+      .s1 { stop-color: #A5C3FF; }
+      .strand { stroke: #06111F; }
+      .dot { fill: #FB923C; }
+    }
+  </style>
+  <defs>
+    <linearGradient id="pasta-mark" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2563EB" class="s0" />
+      <stop offset="1" stop-color="#1D4ED8" class="s1" />
+    </linearGradient>
+  </defs>
+  <rect width="32" height="32" rx="8" fill="url(#pasta-mark)" />
+  <path
+    d="M12 23.4C12 19.4 11.2 16.6 11.8 13.6C12.2 11.6 11.8 10 12.6 9C13.6 7.7 15.4 7.4 17 7.6C20.6 8 22.8 10.4 22.8 13.5C22.8 16.6 20.4 18.8 16.8 18.8C15.2 18.8 13.8 18.2 12.8 17"
+    fill="none"
+    class="strand"
+    stroke="#FFFFFF"
+    stroke-width="2.7"
+    stroke-linecap="round"
+    stroke-linejoin="round" />
+  <circle cx="16.9" cy="13.4" r="1.95" class="dot" fill="#EA580C" />
+</svg>
